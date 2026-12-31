@@ -65,10 +65,10 @@ export function ContactSection({
   const xUrl = isSafeExternalUrl(profile.xUrl) ? profile.xUrl! : 'https://x.com/JeffSwiz';
   const upworkUrl = isSafeExternalUrl(profile.upworkUrl)
     ? profile.upworkUrl!
-    : 'https://www.upwork.com/freelancers/~01e82a1fafa91bdd12';
+    : 'https://www.upwork.com/freelancers/~01e82a1fafa91bdd12?mp_source=share';
   const fiverrUrl = isSafeExternalUrl(profile.fiverrUrl)
     ? profile.fiverrUrl!
-    : 'https://www.fiverr.com/jeffswizz';
+    : 'https://www.fiverr.com/s/61VYpPX';
 
   useEffect(() => {
     if (preselectedService) {
