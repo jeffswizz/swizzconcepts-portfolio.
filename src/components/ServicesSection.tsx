@@ -67,9 +67,9 @@ export function ServicesSection({
           <div
             aria-busy="true"
             aria-label="Loading services"
-            className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+            className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
-            {Array.from({ length: 8 }).map((_, idx) => (
+            {Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={`srv-skel-${idx}`}
                 className="bg-[#FFFDF9] dark:bg-[#161618] rounded-xl border border-[#E8DFD0] dark:border-[#2A2A2E] p-6 flex flex-col justify-between animate-pulse motion-reduce:animate-none"
@@ -94,7 +94,7 @@ export function ServicesSection({
             ))}
           </div>
         ) : (
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {services.map((service, idx) => {
               const IconComponent = ICON_MAP[service.icon] ?? Workflow;
               return (

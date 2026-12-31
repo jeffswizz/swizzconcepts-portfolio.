@@ -92,12 +92,12 @@ export function WorkflowIllustration({ blueprints }: WorkflowIllustrationProps) 
   };
 
   const phaseMarkers = [
-    { label: '01. Blueprint', targetStep: 0, activeRange: [0, 0] as const },
-    { label: '02. n8n Trigger', targetStep: 1, activeRange: [1, 1] as const },
-    { label: '03. AI Classification', targetStep: 2, activeRange: [2, 2] as const },
-    { label: '04. CRM Sync', targetStep: 3, activeRange: [3, 3] as const },
+    { label: '01. Workflow', targetStep: 0, activeRange: [0, 0] as const },
+    { label: '02. Trigger', targetStep: 1, activeRange: [1, 1] as const },
+    { label: '03. Processing & AI', targetStep: 2, activeRange: [2, 2] as const },
+    { label: '04. Output & Alerts', targetStep: 3, activeRange: [3, 3] as const },
     {
-      label: '05. Safeguards to Audit & Notify',
+      label: '05. Checks & Review Points',
       targetStep: 4,
       activeRange: [4, Math.max(4, totalFlowSteps - 1)] as const,
     },
@@ -115,12 +115,12 @@ export function WorkflowIllustration({ blueprints }: WorkflowIllustrationProps) 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-white/10">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#C5A46D] tracking-wide">
-            <span>Interactive Automation Architecture</span>
+            <span>Workflow Architecture Overview</span>
             <span aria-hidden="true" className="text-white/30">·</span>
             <span className="font-mono text-[#E8DFD0]/70">{scenario.stackSummary}</span>
           </div>
           <h2 className="font-display text-lg sm:text-xl font-semibold text-[#F8F5ED] mt-1">
-            n8n Orchestration · AI Agent Classification · CRM Record Updates
+            Trigger · Processing &amp; AI · Output, Alerts &amp; Human Review
           </h2>
         </div>
 
@@ -232,7 +232,7 @@ export function WorkflowIllustration({ blueprints }: WorkflowIllustrationProps) 
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="inline-flex items-center gap-2 text-xs font-mono text-[#C5A46D]">
                     <Workflow className="w-4 h-4 text-[#C47745]" />
-                    01 · n8n Orchestration
+                    01 · Trigger
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#C47745]">
                     {activeStep === 1 ? (
@@ -278,7 +278,7 @@ export function WorkflowIllustration({ blueprints }: WorkflowIllustrationProps) 
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="inline-flex items-center gap-2 text-xs font-mono text-[#C5A46D]">
                     <Bot className="w-4 h-4 text-[#C47745]" />
-                    02 · AI Agent
+                    02 · Processing &amp; AI
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#C47745]">
                     {activeStep === 2 ? (
@@ -324,7 +324,7 @@ export function WorkflowIllustration({ blueprints }: WorkflowIllustrationProps) 
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="inline-flex items-center gap-2 text-xs font-mono text-[#C5A46D]">
                     <Database className="w-4 h-4 text-[#C5A46D]" />
-                    03 · CRM & App Sync
+                    03 · Output &amp; Alerts
                   </span>
                   {activeStep === 3 ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#C5A46D]">

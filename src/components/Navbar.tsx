@@ -23,17 +23,18 @@ export function Navbar({ brandName, theme, onToggleTheme, onContactClick }: Navb
 
   return (
     <header className="sticky top-0 z-40 bg-[#F8F5ED]/95 dark:bg-[#0D0D0F]/95 backdrop-blur-md border-b border-[#E8DFD0] dark:border-[#2A2A2E] transition-colors duration-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-        {/* Zone 1: Single-line Brand Wordmark */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 sm:gap-6">
+        {/* Zone 1: Single-line Owner Wordmark */}
         <a
           href="#top"
-          className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#242424] dark:text-[#F8F5ED] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C47745]"
+          className="font-display text-sm sm:text-base lg:text-lg font-bold tracking-tight text-[#242424] dark:text-[#F8F5ED] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C47745]"
         >
-          {brandName}
+          <span className="hidden sm:inline">{brandName}</span>
+          <span className="sm:hidden">Chukwuma J. Nnaji</span>
         </a>
 
         {/* Zone 2: Concise single-line navigation links */}
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6 lg:gap-7">
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}
@@ -70,7 +71,7 @@ export function Navbar({ brandName, theme, onToggleTheme, onContactClick }: Navb
             onClick={onContactClick}
             className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-[#C47745] hover:bg-[#AE602E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#242424] dark:focus-visible:outline-[#F8F5ED]"
           >
-            Let's Work Together
+            Contact Me
           </button>
 
           <button
@@ -106,7 +107,7 @@ export function Navbar({ brandName, theme, onToggleTheme, onContactClick }: Navb
             }}
             className="w-full mt-2 px-4 py-3 text-sm font-semibold text-white bg-[#C47745] hover:bg-[#AE602E] rounded-lg transition-colors cursor-pointer"
           >
-            Let's Work Together
+            Contact Me
           </button>
         </div>
       )}

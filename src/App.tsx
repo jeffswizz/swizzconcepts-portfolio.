@@ -130,7 +130,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#F8F5ED] dark:bg-[#0D0D0F] text-[#242424] dark:text-[#F8F5ED] transition-colors duration-200">
       <Navbar
-        brandName={portfolio.profile.brandName}
+        brandName={portfolio.profile.fullName}
         theme={theme}
         onToggleTheme={toggleTheme}
         onContactClick={() => scrollToSection('contact')}
@@ -142,11 +142,7 @@ export default function App() {
           siteContent={portfolio.siteContent}
           blueprints={portfolio.blueprints}
           onExploreProjects={() => scrollToSection('projects')}
-          onWorkTogether={() => scrollToSection('contact')}
-          onBookCallFallback={() => {
-            setPreselectedService('Discovery Call / Automation Audit');
-            scrollToSection('contact');
-          }}
+          onContactMe={() => scrollToSection('contact')}
         />
 
         <AboutSection

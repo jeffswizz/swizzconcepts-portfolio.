@@ -1,6 +1,10 @@
 export type SkillProficiency = 'Practical Experience' | 'Learning';
 
-export type ProjectStatus = 'Production Ready' | 'Completed' | 'Active System' | 'Prototype';
+export type ProjectStatus =
+  | 'Built and tested'
+  | 'Internship project'
+  | 'Training project'
+  | 'Personal project';
 
 export type BlueprintFeatureIcon = 'auth' | 'schema' | 'retry' | 'sync' | 'latency' | 'audit';
 
@@ -50,6 +54,11 @@ export interface ProfileData {
   whatsappDisplay: string;
   linkedinUrl: string;
   linkedinHandle: string;
+  xUrl?: string;
+  xHandle?: string;
+  upworkUrl?: string;
+  fiverrUrl?: string;
+  cvUrl?: string;
   bookingUrl: string;
   bookingButtonLabel: string;
 }
@@ -107,6 +116,7 @@ export interface ProjectItem {
   title: string;
   category: string;
   status: ProjectStatus;
+  date?: string;
   overview: string;
   businessProblem: string;
   solutionImplemented: string;

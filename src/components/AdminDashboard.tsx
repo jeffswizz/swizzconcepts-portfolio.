@@ -284,7 +284,7 @@ export function AdminDashboard({
         <div className="w-full max-w-md bg-[#FFFDF9] dark:bg-[#161618] border border-[#E8DFD0] dark:border-[#2A2A2E] rounded-2xl p-6 sm:p-8 shadow-sm">
           <div className="flex items-center justify-between gap-4 pb-5 border-b border-[#E8DFD0] dark:border-[#2A2A2E]">
             <div>
-              <p className="text-xs font-mono text-[#A85D2E] dark:text-[#C5A46D] font-semibold">SWIZZCONCEPTS</p>
+              <p className="text-xs font-mono text-[#A85D2E] dark:text-[#C5A46D] font-semibold">Chukwuma Jefferson Nnaji</p>
               <h1 className="font-display text-2xl font-bold text-[#242424] dark:text-[#F8F5ED] mt-1">
                 {needsSetup ? 'Claim Admin Access' : 'Administrator Sign-In'}
               </h1>
@@ -739,7 +739,7 @@ export function AdminDashboard({
       <aside className="lg:w-64 bg-[#242424] dark:bg-[#141416] text-[#F8F5ED] shrink-0 flex flex-col justify-between p-5 border-b lg:border-b-0 lg:border-r border-[#E8DFD0]/20 dark:border-[#2A2A2E]">
         <div>
           <div className="pb-5 border-b border-white/10">
-            <p className="font-display text-lg font-bold text-[#F8F5ED]">SWIZZCONCEPTS</p>
+            <p className="font-display text-base font-bold text-[#F8F5ED]">Chukwuma Jefferson Nnaji</p>
             <p className="text-xs text-[#C5A46D] mt-0.5">Admin Control Center</p>
           </div>
 
@@ -1287,45 +1287,90 @@ export function AdminDashboard({
                     </div>
                   </div>
 
-                  {/* Discovery Call Booking Settings */}
+                  {/* Additional Profile Links & CV */}
                   <div className="p-4 rounded-xl bg-[#F8F5ED] dark:bg-[#0D0D0F] border border-[#E8DFD0] dark:border-[#2A2A2E] space-y-3">
                     <div className="flex items-center gap-2">
                       <Calendar className="w-4 h-4 text-[#C47745]" />
                       <h3 className="font-display text-sm font-bold text-[#242424] dark:text-[#F8F5ED]">
-                        Discovery Call Booking (Calendly / Cal.com)
+                        Social Profiles &amp; CV PDF Link
                       </h3>
                     </div>
                     <p className="text-xs text-[#242424]/70 dark:text-[#E8DFD0]/70">
-                      Paste your Calendly or Cal.com scheduling link to open it directly from the Hero &amp; Contact buttons. If left blank, clicking the button scrolls visitors smoothly to the inquiry form.
+                      Link your X, Upwork, Fiverr profiles and CV PDF URL (used by the Hero and Contact Download CV buttons).
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold mb-1">Booking Button Label</label>
+                        <label className="block text-xs font-semibold mb-1">X Handle</label>
                         <input
                           type="text"
-                          value={adminData.profile.bookingButtonLabel || ''}
+                          value={adminData.profile.xHandle || ''}
                           onChange={(e) =>
                             setAdminData({
                               ...adminData,
-                              profile: { ...adminData.profile, bookingButtonLabel: e.target.value },
+                              profile: { ...adminData.profile, xHandle: e.target.value },
                             })
                           }
-                          placeholder="Book a Discovery Call"
+                          placeholder="@JeffSwiz"
                           className="w-full px-3 py-2 text-sm bg-white dark:bg-[#161618] border border-[#E8DFD0] dark:border-[#2A2A2E] text-[#242424] dark:text-[#F8F5ED] rounded-lg"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold mb-1">Calendly / Cal.com URL</label>
+                        <label className="block text-xs font-semibold mb-1">X Profile URL</label>
                         <input
                           type="url"
-                          value={adminData.profile.bookingUrl || ''}
+                          value={adminData.profile.xUrl || ''}
                           onChange={(e) =>
                             setAdminData({
                               ...adminData,
-                              profile: { ...adminData.profile, bookingUrl: e.target.value },
+                              profile: { ...adminData.profile, xUrl: e.target.value },
                             })
                           }
-                          placeholder="https://cal.com/your-handle/discovery"
+                          placeholder="https://x.com/JeffSwiz"
+                          className="w-full px-3 py-2 text-sm bg-white dark:bg-[#161618] border border-[#E8DFD0] dark:border-[#2A2A2E] text-[#242424] dark:text-[#F8F5ED] rounded-lg"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold mb-1">Upwork URL</label>
+                        <input
+                          type="url"
+                          value={adminData.profile.upworkUrl || ''}
+                          onChange={(e) =>
+                            setAdminData({
+                              ...adminData,
+                              profile: { ...adminData.profile, upworkUrl: e.target.value },
+                            })
+                          }
+                          placeholder="https://www.upwork.com/freelancers/..."
+                          className="w-full px-3 py-2 text-sm bg-white dark:bg-[#161618] border border-[#E8DFD0] dark:border-[#2A2A2E] text-[#242424] dark:text-[#F8F5ED] rounded-lg"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold mb-1">Fiverr URL</label>
+                        <input
+                          type="url"
+                          value={adminData.profile.fiverrUrl || ''}
+                          onChange={(e) =>
+                            setAdminData({
+                              ...adminData,
+                              profile: { ...adminData.profile, fiverrUrl: e.target.value },
+                            })
+                          }
+                          placeholder="https://www.fiverr.com/jeffswizz"
+                          className="w-full px-3 py-2 text-sm bg-white dark:bg-[#161618] border border-[#E8DFD0] dark:border-[#2A2A2E] text-[#242424] dark:text-[#F8F5ED] rounded-lg"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold mb-1">CV PDF URL (Google Drive, hosted PDF, or /assets/...)</label>
+                        <input
+                          type="text"
+                          value={adminData.profile.cvUrl || ''}
+                          onChange={(e) =>
+                            setAdminData({
+                              ...adminData,
+                              profile: { ...adminData.profile, cvUrl: e.target.value },
+                            })
+                          }
+                          placeholder="/assets/Chukwuma-Jefferson-Nnaji-CV.pdf"
                           className="w-full px-3 py-2 text-sm bg-white dark:bg-[#161618] border border-[#E8DFD0] dark:border-[#2A2A2E] text-[#242424] dark:text-[#F8F5ED] rounded-lg"
                         />
                       </div>
@@ -1852,18 +1897,18 @@ export function AdminDashboard({
                           crmTarget: '',
                           crmAction: '',
                           crmMeta: 'Idempotent upsert · Alert sent',
-                          latencyLabel: '1.2s end-to-end',
+                          latencyLabel: 'Personal project',
                           outputJson: {
                             intent: 'automation_flow',
                             status: 'classified',
                           },
                           features: [
-                            { label: 'Webhook Auth', value: 'HMAC signature verification', statusTag: 'Verified', icon: 'auth' },
-                            { label: 'Schema Guardrail', value: 'Strict JSON field validation', statusTag: 'Validated', icon: 'schema' },
-                            { label: 'Retry & Fallback', value: '3x backoff + Slack error alert', statusTag: 'Armed', icon: 'retry' },
-                            { label: 'Idempotent Sync', value: 'Deduplicated record upsert key', statusTag: 'Synced', icon: 'sync' },
-                            { label: 'Execution SLA', value: '1.2s end-to-end completion', statusTag: 'Passed', icon: 'latency' },
-                            { label: 'Audit & Notify', value: 'Execution log & channel update', statusTag: 'Dispatched', icon: 'audit' },
+                            { label: 'Input Check', value: 'Validates required fields before LLM step', statusTag: 'Checked', icon: 'auth' },
+                            { label: 'Structured Output', value: 'Strict JSON field validation', statusTag: 'Parsed', icon: 'schema' },
+                            { label: 'Error Alert', value: 'Notifies owner if a node fails', statusTag: 'Enabled', icon: 'retry' },
+                            { label: 'Duplicate Guard', value: 'Deduplicated record upsert key', statusTag: 'Checked', icon: 'sync' },
+                            { label: 'Human Review', value: 'Edge cases routed for manual check', statusTag: 'Enabled', icon: 'latency' },
+                            { label: 'Status Log', value: 'Run log and channel update saved', statusTag: 'Logged', icon: 'audit' },
                           ],
                         });
                       }}
@@ -1949,7 +1994,8 @@ export function AdminDashboard({
                           id: 'new',
                           title: '',
                           category: 'Workflow Automation',
-                          status: 'Completed',
+                          status: 'Personal project',
+                          date: '2026',
                           overview: '',
                           businessProblem: '',
                           solutionImplemented: '',
@@ -2693,17 +2739,27 @@ function ProjectEditorForm({
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold mb-1">Status</label>
+          <label className="block text-xs font-semibold mb-1">Project Label</label>
           <select
             value={draft.status}
             onChange={(e) => setDraft({ ...draft, status: e.target.value as ProjectStatus })}
             className="w-full px-3 py-2 text-sm bg-[#F8F5ED] dark:bg-[#0D0D0F] border border-[#E8DFD0] dark:border-[#2A2A2E] text-[#242424] dark:text-[#F8F5ED] rounded-lg"
           >
-            <option value="Production Ready">Production Ready</option>
-            <option value="Completed">Completed</option>
-            <option value="Active System">Active System</option>
-            <option value="Prototype">Prototype</option>
+            <option value="Internship project">Internship project</option>
+            <option value="Training project">Training project</option>
+            <option value="Personal project">Personal project</option>
+            <option value="Built and tested">Built and tested</option>
           </select>
+        </div>
+        <div>
+          <label className="block text-xs font-semibold mb-1">Date</label>
+          <input
+            type="text"
+            value={draft.date || ''}
+            onChange={(e) => setDraft({ ...draft, date: e.target.value })}
+            placeholder="Oct 2026"
+            className="w-full px-3 py-2 text-sm bg-[#F8F5ED] dark:bg-[#0D0D0F] border border-[#E8DFD0] dark:border-[#2A2A2E] text-[#242424] dark:text-[#F8F5ED] rounded-lg"
+          />
         </div>
       </div>
 
@@ -3129,12 +3185,12 @@ function BlueprintEditorForm({
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold mb-1">Execution Latency</label>
+          <label className="block text-xs font-semibold mb-1">Project Label</label>
           <input
             type="text"
             value={draft.latencyLabel}
             onChange={(e) => setDraft({ ...draft, latencyLabel: e.target.value })}
-            placeholder="1.4s end-to-end"
+            placeholder="Personal project"
             className="w-full px-3 py-2 text-sm bg-[#F8F5ED] dark:bg-[#0D0D0F] border border-[#E8DFD0] dark:border-[#2A2A2E] text-[#242424] dark:text-[#F8F5ED] rounded-lg"
           />
         </div>
@@ -3323,7 +3379,7 @@ function BlueprintEditorForm({
                 <option value="schema">Schema Guardrail Icon</option>
                 <option value="retry">Retry &amp; Fallback Icon</option>
                 <option value="sync">Idempotent Sync Icon</option>
-                <option value="latency">Execution SLA Icon</option>
+                <option value="latency">Human Review Icon</option>
                 <option value="audit">Audit &amp; Notify Icon</option>
               </select>
             </div>

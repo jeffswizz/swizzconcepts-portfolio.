@@ -197,7 +197,7 @@ function sanitizeBlueprint(body: any, existing?: BlueprintScenario): BlueprintSc
     crmTarget: sanitizeString(body?.crmTarget, 100) || existing?.crmTarget || '',
     crmAction: sanitizeString(body?.crmAction, 240),
     crmMeta: sanitizeString(body?.crmMeta, 140),
-    latencyLabel: sanitizeString(body?.latencyLabel, 40) || existing?.latencyLabel || '1.2s end-to-end',
+    latencyLabel: sanitizeString(body?.latencyLabel, 40) || existing?.latencyLabel || 'Personal project',
     outputJson: cleanJson,
     features: cleanFeatures,
   };
@@ -217,8 +217,8 @@ async function startServer(): Promise<void> {
     res.json(getPublicPortfolio());
   });
 
-  // Public contact form submission with rate limit & strict validation
-  app.post('/api/contact', (req, res) => {
+  // Public contact form submission with rate limit, strict validation, and real email forwarding
+  app.post('/api/contact', async (req, res) => {
     const ip = req.ip || 'unknown';
     const now = Date.now();
     const recent = (contactRateLimiter.get(ip) || []).filter((ts) => now - ts < 60_000);
@@ -244,7 +244,7 @@ async function startServer(): Promise<void> {
       return;
     }
     if (projectDescription.length < 10) {
-      res.status(400).json({ error: 'Please describe your project requirements (at least 10 characters).' });
+      res.status(400).json({ error: 'Please describe your message (at least 10 characters).' });
       return;
     }
 
@@ -256,10 +256,91 @@ async function startServer(): Promise<void> {
       projectDescription,
     });
 
+    const recipientEmail = getPublicPortfolio().profile.email;
+    let emailDispatched = false;
+    let emailNote = '';
+
+    // 1. Prefer Resend API if RESEND_API_KEY is configured in environment
+    const resendApiKey = process.env.RESEND_API_KEY?.trim();
+    if (resendApiKey) {
+      try {
+        const fromAddress = process.env.RESEND_FROM?.trim() || 'Portfolio Contact <onboarding@resend.dev>';
+        const resendRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${resendApiKey}`,
+          },
+          body: JSON.stringify({
+            from: fromAddress,
+            to: [recipientEmail],
+            reply_to: email,
+            subject: `Portfolio Inquiry: ${serviceOfInterest} — ${fullName}`,
+            text: [
+              `Name: ${fullName}`,
+              `Email: ${email}`,
+              `Company: ${company || 'Not provided'}`,
+              `Topic: ${serviceOfInterest}`,
+              '',
+              'Message:',
+              projectDescription,
+            ].join('\n'),
+          }),
+          signal: AbortSignal.timeout(6000),
+        });
+        emailDispatched = resendRes.ok;
+      } catch {
+        emailDispatched = false;
+      }
+    }
+
+    // 2. Fallback to FormSubmit AJAX forwarding to recipientEmail when no Resend key is set
+    if (!emailDispatched) {
+      try {
+        const origin = process.env.APP_URL?.trim() || `${req.protocol}://${req.get('host') || 'localhost:3000'}`;
+        const fsRes = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            Origin: origin,
+            Referer: `${origin}/`,
+          },
+          body: JSON.stringify({
+            name: fullName,
+            email,
+            company: company || 'Not provided',
+            topic: serviceOfInterest,
+            message: projectDescription,
+            _replyto: email,
+            _subject: `Portfolio Inquiry: ${serviceOfInterest} — ${fullName}`,
+            _template: 'table',
+          }),
+          signal: AbortSignal.timeout(6000),
+        });
+        const fsText = await fsRes.text();
+        let fsJson: { success?: boolean | string; message?: string } | null = null;
+        try {
+          fsJson = fsText ? (JSON.parse(fsText) as { success?: boolean | string; message?: string }) : null;
+        } catch {
+          fsJson = null;
+        }
+        if (fsRes.ok && (fsJson?.success === true || fsJson?.success === 'true')) {
+          emailDispatched = true;
+        } else if (fsJson?.message && /activat|confirm/i.test(fsJson.message)) {
+          emailNote = 'Email forwarding awaits one-time inbox confirmation from the site owner.';
+        }
+      } catch {
+        emailNote = '';
+      }
+    }
+
     res.status(201).json({
       ok: true,
       id: saved.id,
       createdAt: saved.createdAt,
+      emailDispatched,
+      emailNote,
     });
   });
 
@@ -395,6 +476,26 @@ async function startServer(): Promise<void> {
         whatsappDisplay: sanitizeString(body.whatsappDisplay, 60) || curr.profile.whatsappDisplay,
         linkedinUrl: sanitizeSafeUrl(body.linkedinUrl, curr.profile.linkedinUrl),
         linkedinHandle: sanitizeString(body.linkedinHandle, 120) || curr.profile.linkedinHandle,
+        xUrl:
+          body.xUrl !== undefined
+            ? sanitizeHttpUrl(body.xUrl, curr.profile.xUrl || '')
+            : curr.profile.xUrl,
+        xHandle:
+          body.xHandle !== undefined
+            ? sanitizeString(body.xHandle, 60)
+            : curr.profile.xHandle,
+        upworkUrl:
+          body.upworkUrl !== undefined
+            ? sanitizeHttpUrl(body.upworkUrl, curr.profile.upworkUrl || '')
+            : curr.profile.upworkUrl,
+        fiverrUrl:
+          body.fiverrUrl !== undefined
+            ? sanitizeHttpUrl(body.fiverrUrl, curr.profile.fiverrUrl || '')
+            : curr.profile.fiverrUrl,
+        cvUrl:
+          body.cvUrl !== undefined
+            ? sanitizeSafeUrl(body.cvUrl, '')
+            : curr.profile.cvUrl,
         bookingUrl:
           body.bookingUrl !== undefined
             ? sanitizeHttpUrl(body.bookingUrl, curr.profile.bookingUrl)
@@ -464,9 +565,10 @@ async function startServer(): Promise<void> {
       id: `proj-${crypto.randomUUID().slice(0, 8)}`,
       title,
       category: sanitizeString(body.category, 80) || 'Workflow Automation',
-      status: ['Production Ready', 'Completed', 'Active System', 'Prototype'].includes(body.status)
+      status: ['Built and tested', 'Internship project', 'Training project', 'Personal project'].includes(body.status)
         ? body.status
-        : 'Completed',
+        : 'Personal project',
+      date: sanitizeString(body.date, 40),
       overview: sanitizeString(body.overview, 500),
       businessProblem: sanitizeString(body.businessProblem, 700),
       solutionImplemented: sanitizeString(body.solutionImplemented, 700),
@@ -508,9 +610,10 @@ async function startServer(): Promise<void> {
           ...p,
           title: sanitizeString(body.title, 140) || p.title,
           category: sanitizeString(body.category, 80) || p.category,
-          status: ['Production Ready', 'Completed', 'Active System', 'Prototype'].includes(body.status)
+          status: ['Built and tested', 'Internship project', 'Training project', 'Personal project'].includes(body.status)
             ? body.status
             : p.status,
+          date: body.date !== undefined ? sanitizeString(body.date, 40) : p.date,
           overview: sanitizeString(body.overview, 500),
           businessProblem: sanitizeString(body.businessProblem, 700),
           solutionImplemented: sanitizeString(body.solutionImplemented, 700),
@@ -864,7 +967,7 @@ async function startServer(): Promise<void> {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`SWIZZCONCEPTS server running on http://0.0.0.0:${PORT}`);
+    console.log(`Portfolio server running on http://0.0.0.0:${PORT}`);
   });
 }
 

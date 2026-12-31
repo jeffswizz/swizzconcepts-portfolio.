@@ -85,7 +85,7 @@ export function AboutSection({ siteContent, timeline }: AboutSectionProps) {
             </div>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 xl:gap-5">
             {timeline.map((step, index) => (
               <motion.div
                 key={step.id}
@@ -94,30 +94,30 @@ export function AboutSection({ siteContent, timeline }: AboutSectionProps) {
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{
                   duration: 0.48,
-                  delay: Math.min((index % 4) * 0.08, 0.24),
+                  delay: Math.min((index % 5) * 0.07, 0.28),
                   ease: EASE_OUT_EXPO,
                 }}
                 whileHover={{ y: -3 }}
-                className="relative bg-[#F8F5ED] dark:bg-[#161618] rounded-xl border border-[#E8DFD0] dark:border-[#2A2A2E] hover:border-[#C47745]/50 p-6 flex flex-col justify-between transition-colors duration-200"
+                className="relative bg-[#F8F5ED] dark:bg-[#161618] rounded-xl border border-[#E8DFD0] dark:border-[#2A2A2E] hover:border-[#C47745]/50 p-5 flex flex-col justify-between transition-colors duration-200"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="font-mono text-sm font-semibold text-[#C5A46D] tabular-nums">
+                  <div className="flex items-center justify-between gap-2 mb-3.5">
+                    <span className="font-mono text-xs font-semibold text-[#C5A46D] tabular-nums">
                       {step.stepNumber}
                     </span>
                     {index < timeline.length - 1 && (
-                      <span className="hidden lg:block h-px flex-1 bg-[#E8DFD0] dark:bg-[#2A2A2E] ml-3" aria-hidden="true" />
+                      <span className="hidden lg:block h-px flex-1 bg-[#E8DFD0] dark:bg-[#2A2A2E] ml-2" aria-hidden="true" />
                     )}
                   </div>
-                  <h4 className="font-display text-lg font-semibold text-[#242424] dark:text-[#F8F5ED]">
+                  <h4 className="font-display text-base font-semibold text-[#242424] dark:text-[#F8F5ED] leading-snug">
                     {step.title}
                   </h4>
                   {step.subtitle && (
-                    <p className="text-xs font-medium text-[#A85D2E] dark:text-[#C47745] mt-1">
+                    <p className="text-xs font-medium text-[#A85D2E] dark:text-[#C47745] mt-1.5 leading-snug">
                       {step.subtitle}
                     </p>
                   )}
-                  <p className="text-sm text-[#242424]/80 dark:text-[#E8DFD0]/80 mt-3 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#242424]/80 dark:text-[#E8DFD0]/80 mt-2.5 leading-relaxed">
                     {step.description}
                   </p>
                 </div>

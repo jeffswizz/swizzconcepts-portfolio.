@@ -267,10 +267,10 @@ export function ProjectsSection({
                   )}
 
                   {/* Clean unboxed metadata row */}
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#242424]/65 dark:text-[#E8DFD0]/65">
-                    <span className="font-medium text-[#A85D2E] dark:text-[#C5A46D] truncate">{project.category}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#242424]/65 dark:text-[#E8DFD0]/65">
+                    <span className="font-medium text-[#A85D2E] dark:text-[#C5A46D]">{project.status}</span>
                     <span className="font-mono tabular-nums shrink-0 text-[#242424]/60 dark:text-[#E8DFD0]/60">
-                      {String(idx + 1).padStart(2, '0')} · {project.status}
+                      {project.date ? `${project.date} · ` : ''}{project.category}
                     </span>
                   </div>
 
@@ -336,9 +336,15 @@ export function ProjectsSection({
               <div className="sticky top-0 z-10 bg-[#F8F5ED]/95 dark:bg-[#161618]/95 backdrop-blur-sm border-b border-[#E8DFD0] dark:border-[#2A2A2E] px-6 py-5 flex items-start justify-between gap-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-[#242424]/70 dark:text-[#E8DFD0]/70">
-                    <span className="font-semibold text-[#A85D2E] dark:text-[#C5A46D]">{activeProject.category}</span>
+                    <span className="font-semibold text-[#A85D2E] dark:text-[#C5A46D]">{activeProject.status}</span>
+                    {activeProject.date && (
+                      <>
+                        <span aria-hidden="true" className="text-[#C5A46D]">·</span>
+                        <span className="font-mono">{activeProject.date}</span>
+                      </>
+                    )}
                     <span aria-hidden="true" className="text-[#C5A46D]">·</span>
-                    <span>{activeProject.status}</span>
+                    <span>{activeProject.category}</span>
                   </div>
                   <h3 id="case-study-title" className="font-display text-2xl sm:text-3xl font-bold text-[#242424] dark:text-[#F8F5ED] mt-1">
                     {activeProject.title}
@@ -453,7 +459,7 @@ export function ProjectsSection({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="bg-[#FFFDF9] dark:bg-[#0D0D0F] rounded-xl border border-[#E8DFD0] dark:border-[#2A2A2E] p-5">
                   <h4 className="font-display text-base font-semibold text-[#242424] dark:text-[#F8F5ED]">
-                    Business Problem
+                    Problem
                   </h4>
                   <p className="text-sm text-[#242424]/80 dark:text-[#E8DFD0]/80 mt-2 leading-relaxed">
                     {activeProject.businessProblem}
@@ -462,7 +468,7 @@ export function ProjectsSection({
 
                 <div className="bg-[#FFFDF9] dark:bg-[#0D0D0F] rounded-xl border border-[#E8DFD0] dark:border-[#2A2A2E] p-5">
                   <h4 className="font-display text-base font-semibold text-[#242424] dark:text-[#F8F5ED]">
-                    Solution Implemented
+                    Workflow Built
                   </h4>
                   <p className="text-sm text-[#242424]/80 dark:text-[#E8DFD0]/80 mt-2 leading-relaxed">
                     {activeProject.solutionImplemented}
@@ -473,7 +479,7 @@ export function ProjectsSection({
               {/* Workflow Architecture Steps */}
               <div className="bg-[#242424] dark:bg-[#0D0D0F] text-[#F8F5ED] rounded-xl border border-transparent dark:border-[#2A2A2E] p-6">
                 <h4 className="font-display text-base font-semibold text-[#F8F5ED]">
-                  Workflow Execution Pipeline
+                  Workflow Steps
                 </h4>
                 <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {activeProject.workflowSteps.map((step, idx) => (
@@ -505,7 +511,7 @@ export function ProjectsSection({
                 </div>
                 <div>
                   <h4 className="text-xs font-semibold text-[#A85D2E] dark:text-[#C5A46D] tracking-wide">
-                    Expected & Achieved Business Value
+                    What It Solves
                   </h4>
                   <p className="mt-2 text-sm text-[#242424]/85 dark:text-[#E8DFD0]/85 leading-relaxed">
                     {activeProject.businessValue}
@@ -531,7 +537,7 @@ export function ProjectsSection({
                 }}
                 className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#C47745] hover:bg-[#AE602E] rounded-lg transition-colors cursor-pointer"
               >
-                Build a Similar System
+                Ask About This Workflow
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

@@ -1,4 +1,14 @@
-import { Calendar, Check, Copy, ExternalLink, Mail, MapPin, MessageCircle, Send } from 'lucide-react';
+import {
+  Briefcase,
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Send,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import { FormEvent, useEffect, useState } from 'react';
 import { ProfileData, ServiceItem, SiteContentData } from '../types/portfolio.ts';
@@ -13,14 +23,23 @@ interface ContactSectionProps {
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-function isSafeExternalUrl(url: string): boolean {
-  if (!url) return false;
+function isSafeExternalUrl(url?: string): boolean {
+  if (!url || !url.trim()) return false;
   try {
-    const parsed = new URL(url);
+    const parsed = new URL(url.trim());
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';
   } catch {
     return false;
   }
+}
+
+function isSafeCvUrl(url?: string): boolean {
+  if (!url || !url.trim()) return false;
+  const trimmed = url.trim();
+  if (trimmed.startsWith('/assets/') || trimmed.startsWith('/api/uploads/')) {
+    return true;
+  }
+  return isSafeExternalUrl(trimmed);
 }
 
 export function ContactSection({
@@ -40,6 +59,16 @@ export function ContactSection({
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [showCvNotice, setShowCvNotice] = useState(false);
+
+  const hasCvUrl = isSafeCvUrl(profile.cvUrl);
+  const xUrl = isSafeExternalUrl(profile.xUrl) ? profile.xUrl! : 'https://x.com/JeffSwiz';
+  const upworkUrl = isSafeExternalUrl(profile.upworkUrl)
+    ? profile.upworkUrl!
+    : 'https://www.upwork.com/freelancers/~01e82a1fafa91bdd12';
+  const fiverrUrl = isSafeExternalUrl(profile.fiverrUrl)
+    ? profile.fiverrUrl!
+    : 'https://www.fiverr.com/jeffswizz';
 
   useEffect(() => {
     if (preselectedService) {
@@ -52,7 +81,7 @@ export function ContactSection({
       setProjectDescription((prev) =>
         prev.trim()
           ? prev
-          : `I am interested in building an automation system similar to: ${prefilledProjectNote}.`
+          : `I would like to ask about the workflow: ${prefilledProjectNote}.`
       );
     }
   }, [prefilledProjectNote]);
@@ -76,7 +105,7 @@ export function ContactSection({
   ) => {
     const subject = encodeURIComponent(`Project Inquiry: ${service}`);
     const body = encodeURIComponent(
-      `Name: ${senderName}\nEmail: ${senderEmail}\nCompany: ${senderCompany || 'N/A'}\nService: ${service}\n\nProject Details:\n${description}`
+      `Name: ${senderName}\nEmail: ${senderEmail}\nCompany: ${senderCompany || 'N/A'}\nTopic: ${service}\n\nMessage:\n${description}`
     );
     return `mailto:${profile.email}?subject=${subject}&body=${body}`;
   };
@@ -103,7 +132,7 @@ export function ContactSection({
       return;
     }
     if (trimmedDesc.length < 10) {
-      setErrorMsg('Please provide a brief description of your workflow or project (at least 10 characters).');
+      setErrorMsg('Please provide a brief description (at least 10 characters).');
       document.getElementById('contact-desc')?.focus();
       return;
     }
@@ -123,16 +152,58 @@ export function ContactSection({
       });
 
       const rawText = await response.text();
-      let parsed: { ok?: boolean; error?: string } | null = null;
+      let parsed: { ok?: boolean; error?: string; emailDispatched?: boolean; emailNote?: string } | null = null;
       try {
-        parsed = rawText ? (JSON.parse(rawText) as { ok?: boolean; error?: string }) : null;
+        parsed = rawText ? (JSON.parse(rawText) as { ok?: boolean; error?: string; emailDispatched?: boolean; emailNote?: string }) : null;
       } catch {
         parsed = null;
       }
 
       if (response.ok && parsed?.ok) {
+        if (parsed.emailDispatched) {
+          setSuccessMsg(
+            `Message sent! Thank you, ${trimmedName} — your inquiry has been delivered to ${profile.email} and saved.`
+          );
+        } else {
+          setSuccessMsg(
+            `Thank you, ${trimmedName}! Your message has been received and saved.${parsed.emailNote ? ` ${parsed.emailNote}` : ''}`
+          );
+        }
+        setFullName('');
+        setEmail('');
+        setCompany('');
+        setProjectDescription('');
+        return;
+      }
+
+      // Show real backend validation / rate-limit errors directly
+      if (parsed?.error) {
+        setErrorMsg(parsed.error);
+        return;
+      }
+
+      // Static hosting fallback (e.g., Netlify): send directly to email via FormSubmit AJAX + Netlify Forms
+      const formSubmitRes = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(profile.email)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          company: trimmedCompany || 'Not provided',
+          topic: selectedService,
+          message: trimmedDesc,
+          _replyto: trimmedEmail,
+          _subject: `Portfolio Inquiry: ${selectedService} — ${trimmedName}`,
+          _template: 'table',
+        }),
+      });
+
+      if (formSubmitRes.ok) {
         setSuccessMsg(
-          'Your inquiry has been received securely. I will review your workflow requirements and reply shortly.'
+          `Message sent! Thank you, ${trimmedName} — your inquiry was forwarded to ${profile.email}.`
         );
         setFullName('');
         setEmail('');
@@ -141,13 +212,7 @@ export function ContactSection({
         return;
       }
 
-      // If Express returned a real validation/rate-limit JSON error (400 / 429), show it directly
-      if (parsed?.error) {
-        setErrorMsg(parsed.error);
-        return;
-      }
-
-      // Static hosting fallback (e.g. Netlify Forms when /api/contact returns 404/405/HTML)
+      // Secondary static fallback: Netlify Forms
       const encoded = new URLSearchParams({
         'form-name': 'project-inquiry',
         fullName: trimmedName,
@@ -165,7 +230,7 @@ export function ContactSection({
 
       if (netlifyRes.ok) {
         setSuccessMsg(
-          'Your inquiry has been sent successfully. I will review your workflow requirements and reply shortly.'
+          `Message sent! Thank you, ${trimmedName} — I will reply to ${trimmedEmail} shortly.`
         );
         setFullName('');
         setEmail('');
@@ -175,11 +240,11 @@ export function ContactSection({
       }
 
       setErrorMsg(
-        'Could not reach the inquiry server. You can send your request directly via Email or WhatsApp below.'
+        'Could not send your message automatically right now. Please use Email or WhatsApp below.'
       );
     } catch {
       setErrorMsg(
-        'Network error while sending your request. You can send it directly via Email or WhatsApp below.'
+        'Network error while sending your message. Please use Email or WhatsApp below.'
       );
     } finally {
       setSubmitting(false);
@@ -193,7 +258,7 @@ export function ContactSection({
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Column: Direct Contact Info */}
+          {/* Left Column: Direct Contact Info & Profiles */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -211,53 +276,7 @@ export function ContactSection({
               {siteContent.contactSubtext}
             </p>
 
-            <div className="mt-8 space-y-4">
-              {/* Discovery Call Booking */}
-              {isSafeExternalUrl(profile.bookingUrl) ? (
-                <a
-                  href={profile.bookingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-[#C47745]/15 hover:bg-[#C47745]/25 border border-[#C47745]/50 rounded-xl p-4 flex items-center justify-between gap-3 transition-colors"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-lg bg-[#C47745] flex items-center justify-center shrink-0">
-                      <Calendar className="w-4 h-4 text-white" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs text-[#C5A46D] font-medium">Schedule Live Session</p>
-                      <p className="text-sm font-semibold text-[#F8F5ED] truncate">
-                        {profile.bookingButtonLabel || 'Book a Discovery Call'}
-                      </p>
-                    </div>
-                  </div>
-                  <ExternalLink className="w-4 h-4 text-[#C5A46D] shrink-0" />
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setServiceOfInterest('Discovery Call / Automation Audit');
-                    const input = document.getElementById('contact-name');
-                    input?.focus();
-                  }}
-                  className="w-full text-left bg-[#C47745]/15 hover:bg-[#C47745]/25 border border-[#C47745]/50 rounded-xl p-4 flex items-center justify-between gap-3 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-lg bg-[#C47745] flex items-center justify-center shrink-0">
-                      <Calendar className="w-4 h-4 text-white" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs text-[#C5A46D] font-medium">Schedule Live Session</p>
-                      <p className="text-sm font-semibold text-[#F8F5ED] truncate">
-                        {profile.bookingButtonLabel || 'Book a Discovery Call'}
-                      </p>
-                    </div>
-                  </div>
-                  <Send className="w-4 h-4 text-[#C5A46D] shrink-0" />
-                </button>
-              )}
-
+            <div className="mt-7 space-y-3">
               {/* Email */}
               <div className="bg-white/[0.04] border border-white/10 rounded-xl p-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
@@ -322,16 +341,101 @@ export function ContactSection({
                 <ExternalLink className="w-4 h-4 text-[#E8DFD0]/60 shrink-0" />
               </a>
 
-              {/* Location */}
-              <div className="bg-white/[0.04] border border-white/10 rounded-xl p-4 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/15 flex items-center justify-center shrink-0">
-                  <MapPin className="w-4 h-4 text-[#C5A46D]" />
-                </div>
-                <div>
-                  <p className="text-xs text-[#E8DFD0]/65">Location</p>
-                  <p className="text-sm font-medium text-[#F8F5ED]">{profile.location}</p>
-                </div>
+              {/* Compact Profiles Grid: X, Upwork, Fiverr */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <a
+                  href={xUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 rounded-xl px-4 py-3 flex items-center justify-between gap-2 transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-[#E8DFD0]/60">X (Twitter)</p>
+                    <p className="text-sm font-medium text-[#F8F5ED] truncate">{profile.xHandle || '@JeffSwiz'}</p>
+                  </div>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" />
+                </a>
+
+                <a
+                  href={upworkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 rounded-xl px-4 py-3 flex items-center justify-between gap-2 transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-[#E8DFD0]/60">Freelance</p>
+                    <p className="text-sm font-medium text-[#F8F5ED] inline-flex items-center gap-1.5">
+                      <Briefcase className="w-3.5 h-3.5 text-[#C5A46D]" />
+                      Upwork
+                    </p>
+                  </div>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" />
+                </a>
+
+                <a
+                  href={fiverrUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 rounded-xl px-4 py-3 flex items-center justify-between gap-2 transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-[#E8DFD0]/60">Freelance</p>
+                    <p className="text-sm font-medium text-[#F8F5ED] truncate">Fiverr</p>
+                  </div>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#C5A46D] shrink-0" />
+                </a>
               </div>
+
+              {/* Location & Download CV */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="bg-white/[0.04] border border-white/10 rounded-xl p-4 flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-lg bg-white/5 border border-white/15 flex items-center justify-center shrink-0">
+                    <MapPin className="w-4 h-4 text-[#C5A46D]" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs text-[#E8DFD0]/65">Location</p>
+                    <p className="text-sm font-medium text-[#F8F5ED] truncate">{profile.location}</p>
+                  </div>
+                </div>
+
+                {hasCvUrl ? (
+                  <a
+                    href={profile.cvUrl}
+                    download="Chukwuma_Jefferson_Nnaji_CV.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-[#C47745]/20 hover:bg-[#C47745]/30 border border-[#C47745]/50 rounded-xl p-4 flex items-center justify-center gap-2 text-sm font-semibold text-[#F8F5ED] transition-colors"
+                  >
+                    <Download className="w-4 h-4 text-[#C5A46D]" />
+                    Download CV
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowCvNotice((prev) => !prev)}
+                    className="bg-[#C47745]/20 hover:bg-[#C47745]/30 border border-[#C47745]/50 rounded-xl p-4 flex items-center justify-center gap-2 text-sm font-semibold text-[#F8F5ED] transition-colors cursor-pointer"
+                  >
+                    <Download className="w-4 h-4 text-[#C5A46D]" />
+                    Download CV
+                  </button>
+                )}
+              </div>
+
+              {!hasCvUrl && showCvNotice && (
+                <p
+                  role="status"
+                  className="text-xs text-[#E8DFD0]/85 bg-white/[0.05] border border-white/10 rounded-lg px-4 py-2.5 leading-relaxed"
+                >
+                  The CV PDF is not linked yet. Request a copy via{' '}
+                  <a
+                    href={`mailto:${profile.email}?subject=${encodeURIComponent('CV Request — Chukwuma Jefferson Nnaji')}`}
+                    className="font-semibold text-[#C5A46D] underline underline-offset-2"
+                  >
+                    {profile.email}
+                  </a>
+                  .
+                </p>
+              )}
             </div>
           </motion.div>
 
@@ -397,7 +501,7 @@ export function ContactSection({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label htmlFor="contact-company" className="block text-xs font-semibold text-[#242424] dark:text-[#F8F5ED] mb-1.5">
-                    Company Name <span className="text-[#242424]/50 dark:text-[#E8DFD0]/50 font-normal">(Optional)</span>
+                    Company Name (Optional)
                   </label>
                   <input
                     id="contact-company"
@@ -405,14 +509,14 @@ export function ContactSection({
                     type="text"
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
-                    placeholder="Acme Operations Ltd"
+                    placeholder="Company or team name"
                     className="w-full px-3.5 py-2.5 text-sm bg-[#FFFDF9] dark:bg-[#0D0D0F] border border-[#E8DFD0] dark:border-[#2A2A2E] focus:border-[#C47745] focus:outline-none rounded-lg text-[#242424] dark:text-[#F8F5ED]"
                   />
                 </div>
 
                 <div>
                   <label htmlFor="contact-service" className="block text-xs font-semibold text-[#242424] dark:text-[#F8F5ED] mb-1.5">
-                    Service of Interest <span className="text-[#C47745]">*</span>
+                    Topic <span className="text-[#C47745]">*</span>
                   </label>
                   <select
                     id="contact-service"
@@ -426,15 +530,15 @@ export function ContactSection({
                         {srv.title}
                       </option>
                     ))}
-                    <option value="Discovery Call / Automation Audit">Discovery Call / Automation Audit</option>
-                    <option value="Custom Automation Architecture">Custom Automation Architecture</option>
+                    <option value="Remote AI Automation Role">Remote AI Automation Role</option>
+                    <option value="General Inquiry">General Inquiry</option>
                   </select>
                 </div>
               </div>
 
               <div>
                 <label htmlFor="contact-desc" className="block text-xs font-semibold text-[#242424] dark:text-[#F8F5ED] mb-1.5">
-                  Project Description <span className="text-[#C47745]">*</span>
+                  Message <span className="text-[#C47745]">*</span>
                 </label>
                 <textarea
                   id="contact-desc"
@@ -443,7 +547,7 @@ export function ContactSection({
                   required
                   value={projectDescription}
                   onChange={(e) => setProjectDescription(e.target.value)}
-                  placeholder="Describe the applications you want to connect, repetitive tasks to automate, or AI workflow you need..."
+                  placeholder="Tell me about the tools you use, the workflow you want to automate, or the role you are hiring for..."
                   className="w-full px-3.5 py-2.5 text-sm bg-[#FFFDF9] dark:bg-[#0D0D0F] border border-[#E8DFD0] dark:border-[#2A2A2E] focus:border-[#C47745] focus:outline-none rounded-lg text-[#242424] dark:text-[#F8F5ED] resize-y"
                 />
               </div>
@@ -499,7 +603,7 @@ export function ContactSection({
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#C47745] hover:bg-[#AE602E] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                {submitting ? 'Submitting Inquiry...' : 'Send Project Inquiry'}
+                {submitting ? 'Sending Message...' : 'Send Message'}
               </button>
             </form>
           </motion.div>
@@ -507,10 +611,8 @@ export function ContactSection({
 
         {/* Clean Minimal Footer — Strictly NO Admin links */}
         <div className="mt-16 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#E8DFD0]/70">
-          <p>
-            &copy; {new Date().getFullYear()} {profile.brandName}. {siteContent.footerTagline}.
-          </p>
-          <div className="flex items-center gap-6">
+          <p>&copy; 2026 Chukwuma Jefferson Nnaji</p>
+          <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-6">
             <a href="#about" className="hover:text-[#F8F5ED] transition-colors">
               About
             </a>

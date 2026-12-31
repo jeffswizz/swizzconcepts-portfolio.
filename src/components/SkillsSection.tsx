@@ -68,7 +68,7 @@ export function SkillsSection({
             aria-label="Loading technical skills"
             className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
           >
-            {Array.from({ length: 8 }).map((_, idx) => (
+            {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={`skill-skel-${idx}`}
                 className="bg-[#FFFDF9] dark:bg-[#161618] rounded-xl border border-[#E8DFD0] dark:border-[#2A2A2E] p-6 animate-pulse motion-reduce:animate-none"
