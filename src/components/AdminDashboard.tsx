@@ -1355,7 +1355,7 @@ export function AdminDashboard({
                               profile: { ...adminData.profile, fiverrUrl: e.target.value },
                             })
                           }
-                          placeholder="https://www.fiverr.com/s/61VYpPX"
+                          placeholder="https://www.fiverr.com/jeffswizz"
                           className="w-full px-3 py-2 text-sm bg-white dark:bg-[#161618] border border-[#E8DFD0] dark:border-[#2A2A2E] text-[#242424] dark:text-[#F8F5ED] rounded-lg"
                         />
                       </div>

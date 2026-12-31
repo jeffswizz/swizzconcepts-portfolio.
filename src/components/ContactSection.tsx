@@ -68,7 +68,7 @@ export function ContactSection({
     : 'https://www.upwork.com/freelancers/~01e82a1fafa91bdd12?mp_source=share';
   const fiverrUrl = isSafeExternalUrl(profile.fiverrUrl)
     ? profile.fiverrUrl!
-    : 'https://www.fiverr.com/s/61VYpPX';
+    : 'https://www.fiverr.com/jeffswizz';
 
   useEffect(() => {
     if (preselectedService) {

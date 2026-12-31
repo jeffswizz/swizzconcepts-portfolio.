@@ -22,7 +22,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     xUrl: 'https://x.com/JeffSwiz',
     xHandle: '@JeffSwiz',
     upworkUrl: 'https://www.upwork.com/freelancers/~01e82a1fafa91bdd12?mp_source=share',
-    fiverrUrl: 'https://www.fiverr.com/s/61VYpPX',
+    fiverrUrl: 'https://www.fiverr.com/jeffswizz',
     cvUrl: '/assets/aistudio/Chukwuma_Jefferson_Nnaji_CV_a5c446ea.pdf',
     bookingUrl: '',
     bookingButtonLabel: 'Contact Me',
